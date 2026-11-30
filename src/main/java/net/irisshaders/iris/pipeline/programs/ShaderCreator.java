@@ -11,6 +11,7 @@ import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
 import net.irisshaders.iris.gl.state.FogMode;
 import net.irisshaders.iris.gl.state.ShaderAttributeInputs;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
+import net.irisshaders.iris.pipeline.PipelineWarmer;
 import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
 import net.irisshaders.iris.pipeline.fallback.ShaderSynthesizer;
 import net.irisshaders.iris.pipeline.transform.PatchShaderType;
@@ -58,10 +59,13 @@ public class ShaderCreator {
 		return transformed;
 	}
 
-	public static Map<PatchShaderType, String> patch(WorldRenderingPipeline pipeline, String name, ProgramSource source, AlphaTest fallbackAlpha,
-													 ShaderAttributeInputs inputs, boolean isLines) {
+	public static ExtendedShader create(WorldRenderingPipeline pipeline, String name, ProgramSource source, ProgramId programId, GlFramebuffer writingToBeforeTranslucent,
+										GlFramebuffer writingToAfterTranslucent, AlphaTest fallbackAlpha,
+										VertexFormat vertexFormat, ShaderAttributeInputs inputs, FrameUpdateNotifier updateNotifier,
+										IrisRenderingPipeline parent, Supplier<ImmutableSet<Integer>> flipped, FogMode fogMode, boolean isIntensity,
+										boolean isFullbright, boolean isShadowPass, boolean isLines, CustomUniforms customUniforms) throws IOException {
 		AlphaTest alpha = source.getDirectives().getAlphaTestOverride().orElse(fallbackAlpha);
-		return TransformPatcher.patchVanilla(
+		Map<PatchShaderType, String> transformed = TransformPatcher.patchVanilla(
 			name,
 			source.getVertexSource().orElseThrow(RuntimeException::new),
 			source.getGeometrySource().orElse(null),
@@ -69,14 +73,10 @@ public class ShaderCreator {
 			source.getTessEvalSource().orElse(null),
 			source.getFragmentSource().orElseThrow(RuntimeException::new),
 			alpha, isLines, true, inputs, pipeline.getTextureMap());
-	}
-
-	public static ExtendedShader create(WorldRenderingPipeline pipeline, String name, ProgramSource source, ProgramId programId, GlFramebuffer writingToBeforeTranslucent,
-										GlFramebuffer writingToAfterTranslucent, AlphaTest fallbackAlpha,
-										VertexFormat vertexFormat, ShaderAttributeInputs inputs, FrameUpdateNotifier updateNotifier,
-										IrisRenderingPipeline parent, Supplier<ImmutableSet<Integer>> flipped, FogMode fogMode, boolean isIntensity,
-										boolean isFullbright, boolean isShadowPass, boolean isLines, CustomUniforms customUniforms) throws IOException {
-		Map<PatchShaderType, String> transformed = patch(pipeline, name, source, fallbackAlpha, inputs, isLines);
+		if (PipelineWarmer.capturing()) {
+			PipelineWarmer.vanilla(transformed, vertexFormat);
+			return null;
+		}
 		return create(pipeline, name, source, programId, writingToBeforeTranslucent, writingToAfterTranslucent, fallbackAlpha, vertexFormat, inputs,
 			updateNotifier, parent, flipped, fogMode, isIntensity, isFullbright, isShadowPass, isLines, customUniforms, transformed);
 	}

@@ -717,7 +717,8 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
 		boolean isLines = programId == ProgramId.Line && resolver.has(ProgramId.Line);
 		ShaderAttributeInputs inputs = new ShaderAttributeInputs(vertexFormat, isFullbright, isLines, isGlint, isText);
 		if (PipelineWarmer.capturing()) {
-			PipelineWarmer.vanilla(ShaderCreator.patch(this, name, source, fallbackAlpha, inputs, isLines), vertexFormat);
+			ShaderCreator.create(this, name, source, programId, null, null, fallbackAlpha, vertexFormat, inputs, updateNotifier, this, null,
+				fogMode, isIntensity, isFullbright, false, isLines, customUniforms);
 			return null;
 		}
 		GlFramebuffer beforeTranslucent = renderTargets.createGbufferFramebuffer(flippedAfterPrepare, source.getDirectives().getDrawBuffers());
@@ -774,7 +775,8 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
 		boolean isLines = programId == ProgramId.Line && resolver.has(ProgramId.Line);
 		ShaderAttributeInputs inputs = new ShaderAttributeInputs(vertexFormat, isFullbright, isLines, false, isText);
 		if (PipelineWarmer.capturing()) {
-			PipelineWarmer.vanilla(ShaderCreator.patch(this, name, source, fallbackAlpha, inputs, isLines), vertexFormat);
+			ShaderCreator.create(this, name, source, programId, null, null, fallbackAlpha, vertexFormat, inputs, updateNotifier, this, null,
+				FogMode.PER_VERTEX, isIntensity, isFullbright, true, isLines, customUniforms);
 			return null;
 		}
 		GlFramebuffer framebuffer = shadowRenderTargets.createShadowFramebuffer(ImmutableSet.of(), source.getDirectives().hasUnknownDrawBuffers() ? new int[]{0, 1} : source.getDirectives().getDrawBuffers());
