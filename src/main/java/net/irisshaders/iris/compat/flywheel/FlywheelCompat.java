@@ -15,6 +15,9 @@ public final class FlywheelCompat {
 	}
 
 	private static boolean isFlywheelOneLoaded() {
+        if (LoadingModList.get().getModFileById("colorwheel") != null) {
+            return false;
+        }
 		ModFileInfo file = LoadingModList.get().getModFileById("flywheel");
 		return file != null && file.getMods().stream()
 			.anyMatch(mod -> mod.getModId().equals("flywheel") && mod.getVersion().getMajorVersion() >= 1);
