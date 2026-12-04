@@ -26,6 +26,7 @@ import net.irisshaders.iris.shaderpack.option.values.MutableOptionValues;
 import net.irisshaders.iris.shaderpack.option.values.OptionValues;
 import net.irisshaders.iris.shaderpack.programs.ProgramSet;
 import net.irisshaders.iris.texture.pbr.PBRTextureManager;
+import net.irisshaders.iris.uniforms.BiomeUniforms;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -108,6 +109,7 @@ public class Iris {
 	private static boolean fallback;
 	private static boolean loadPackWhenPossible = false;
 	private static boolean renderSystemInit = false;
+	private static int biomeCountAtLoad;
 
 	public Iris() {
 		try {
@@ -343,6 +345,7 @@ public class Iris {
 		resetShaderPackOptions = false;
 
 		try {
+			biomeCountAtLoad = BiomeUniforms.getBiomeMap().size();
 			currentPack = new ShaderPack(shaderPackPath, changedConfigs, StandardMacros.createStandardEnvironmentDefines());
 
 			MutableOptionValues changedConfigsValues = currentPack.getShaderPackOptions().getOptionValues().mutableCopy();
@@ -611,6 +614,11 @@ public class Iris {
 	}
 
 	private static WorldRenderingPipeline createPipeline(NamespacedId dimensionId) {
+		if (currentPack != null && BiomeUniforms.getBiomeMap().size() != biomeCountAtLoad) {
+			destroyEverything();
+			loadShaderpack();
+		}
+
 		if (currentPack == null) {
 			// Completely disables shader-based rendering
 			return new VanillaRenderingPipeline();
