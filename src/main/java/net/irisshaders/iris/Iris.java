@@ -614,6 +614,8 @@ public class Iris {
 	}
 
 	private static WorldRenderingPipeline createPipeline(NamespacedId dimensionId) {
+		BiomeUniforms.addRegisteredBiomes();
+
 		if (currentPack != null && BiomeUniforms.getBiomeMap().size() != biomeCountAtLoad) {
 			destroyEverything();
 			loadShaderpack();
