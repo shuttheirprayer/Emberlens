@@ -64,7 +64,8 @@ public final class FlwShaderWarmer {
 				issued = System.nanoTime();
 				return false;
 			}
-			ready = System.nanoTime() - issued >= SETTLE_NANOS;
+			ready = GL20C.glGetProgrami(program, KHRParallelShaderCompile.GL_COMPLETION_STATUS_KHR) == GL20C.GL_TRUE
+				|| System.nanoTime() - issued >= SETTLE_NANOS;
 			return ready;
 		}
 
